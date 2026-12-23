@@ -60,3 +60,5 @@ The passage from the original binomial condition to the hypotheses, the
 regular-block classification, the extraction of the witnesses and the
 asymptotic and sieve estimates are written arguments in the paper. These
 files do not formalize the whole article or the conjecture.
+
+The two other modules, [layer](layer/README.md) and [vertical](vertical/README.md), have separate checks and imports. All three are run by the public workflow.

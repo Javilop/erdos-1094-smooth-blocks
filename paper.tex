@@ -6,6 +6,13 @@
 \definecolor{teal}{HTML}{006862}
 \usepackage[pdfencoding=auto,colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal]{hyperref}
 \hypersetup{pdftitle={Prime support and enumeration of exceptional binomial coefficients},pdfauthor={Javi Lopez}}
+% The legacy math encoding under some XeTeX drivers copies these
+% two visible glyphs as ASCII control characters.
+\ifdefined\XeTeXversion
+  \let\oldll\ll\let\oldgg\gg
+  \renewcommand{\ll}{\mathrel{\special{pdf:code /Span << /ActualText <FEFF226A> >> BDC}\oldll\special{pdf:code EMC}}}
+  \renewcommand{\gg}{\mathrel{\special{pdf:code /Span << /ActualText <FEFF226B> >> BDC}\oldgg\special{pdf:code EMC}}}
+\fi
 \newcommand{\repo}{https://github.com/Javilop/erdos-1094-smooth-blocks}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\footnotesize\sffamily\color{teal}ERD\H OS\enspace 1094\quad / \quad NUMBER THEORY}
@@ -42,6 +49,9 @@ the primes through $k$ by $o(k/\log k)$ elements, as $k\to\infty$.
 For $\log n\gg k$ we locate this entry and prove a corresponding
 divisibility result at a shifted endpoint. We give an exhaustive
 algorithm at fixed $k$ with bit cost $\exp(o(k/\log k))$.
+For $\log n\le k/(10^5\log^2 k)$, iteration of an affine projection
+bound gives $\log n\le k^{(3+\sqrt{53})/22+o(1)}$, improving the
+exponent $8/17$ in a recent argument of DotCSV.
 Separately, we bound the number of exceptional pairs with $n\le X$
 by $X^{0.525+o(1)}$, or $X^{0.52+o(1)}$ using a preprint on short
 intervals. The counting argument uses only the obstruction at the
@@ -49,8 +59,8 @@ central multiple of $k$ and simultaneous restrictions on residues.
 \end{abstract}
 
 \sub{Scope.}
-Let $n,k$ be positive integers. Call a pair satisfying the conditions
-in the abstract exceptional. These are partial results on
+Let $n,k$ be positive integers. Call $(n,k)$ exceptional if $n\ge 2k$ and
+every prime factor of $\binom nk$ exceeds $\max(k,n/k)$. These are partial results on
 \href{https://www.erdosproblems.com/1094}{Erd\H os problem 1094}
 \cite{ELS88,ELS93}. The estimates allow an infinite exceptional set.
 All logarithms are natural unless a base is displayed.
@@ -287,8 +297,8 @@ common modulus $\mL(k^{4/5})$.
 
 \begin{theorem}\label{thm:alignment}
 For each $c>0$ there is $A_c>0$ with the following property.
-If $\log n\ge ck$ and $k$ is sufficiently large, then for one of
-$B=n-k$ and $B=-n-1$ there is an integer $0\le a\le A_c$ such that
+For exceptional $(n,k)$ with $\log n\ge ck$ and $k$ sufficiently large, one of
+$B=n-k$ and $B=-n-1$ admits an integer $0\le a\le A_c$ such that
 \[
                         \mL(k/A_c)\mid B-a .
 \]
@@ -513,7 +523,7 @@ Write $U=\min(T,\lfloor k/2\rfloor)$. For clarity, $T$ is the first
 position in the oriented interval, and need not be the position of $D$.
 
 \begin{theorem}\label{thm:location}
-For fixed $c>0$ and $\log n\ge ck$,
+For exceptional $(n,k)$ with $\log n\ge ck$, take $Y$ and $T$ in the orientation above. As $k\to\infty$ with $c>0$ fixed,
 \[
  \#\{p\le U:p\text{ prime},\ p\nmid Y\}=o(k/\log k),
  \qquad T=\log n+o(k).
@@ -588,13 +598,14 @@ nonempty group can be truncated at $U$.
 
 We have $w_i\le i p+a$ and
 $w_i\le k+a-(M-i)p\le(i+1)B+a$. At a nonsmooth position with
-$u_i>i$, either $v_i=1$ or $v_i\le B+a$. Exclude primes with
-any nonsmooth position of either of these forms, for any $u_i$.
+$u_i>i$ we have $v_i\le B+a$. For every $1\le u\le M$, discard
+all primes of the current group with a nonsmooth position $u$ or
+$u q$ for a prime $k/A<q\le B+a$, regardless of the index $i$.
 There are at most $M(E+A+2)$ such primes, allowing one position
 $u_i$ itself per multiplier. Also exclude primes with a smooth
 first position. They must lie in $[T-a,T]$. These discards total
 at most $F$. For every remaining prime we now have $w_1=q(p)$
-a prime in $(B,p+a]$, with $q(p)$ distinct as $p$ varies.
+a prime in $(B+a,p+a]$, with $q(p)$ distinct as $p$ varies.
 
 \sub{Cuts.}
 For each real $b$ with $B\le b\le\min(k/M,U)$, at most
@@ -672,7 +683,7 @@ bit operations.
 The qualitative conclusion of Corollary~\ref{cor:support} alone
 would require a starting point for each prescribed error. Instead
 we compute a sufficient radius for changing a prime interval.
-The algorithm may return the trivial radius at any individual $k$.
+The finite thresholds are very large. At practical sizes the algorithm can use the full radius.
 All the prime number estimates are used to analyze its cost.
 
 \begin{proof}
@@ -881,11 +892,248 @@ Taking the minimum over $2\le j\le b$ and then letting $j$ grow
 proves $R(k)=o(k/\log k)$ for this single algorithm.
 \end{proof}
 
+\section{Iterating the count of vertical pairs}\label{sec:vertical}
+
+We return to the block $C$ of Section~\ref{sec:blocks}, with $S$ its
+set of $k$-smooth entries and $t=|S|$. This section treats a range
+of $n$ disjoint from that in Theorem~\ref{thm:location}.
+
+\begin{theorem}\label{thm:vertical}
+Put
+\[
+ \alpha=\frac{19+\sqrt{53}}{14},\qquad
+ \beta=1-\frac1\alpha=\frac{3+\sqrt{53}}{22}.
+\]
+For exceptional pairs with $\log n\le k/(10^5\log^2 k)$, as $k\to\infty$,
+\[
+                t\ge k^{1/\alpha-o(1)},\qquad
+                \log n\le k^{\beta+o(1)} .
+\]
+\end{theorem}
+
+DotCSV \cite{DotLarge} states a dichotomy with exponents $9/17$
+and $8/17$ in the large-deficiency case. Here the complementary
+range $\log n> k/(10^5\log^2 k)$ implies $t=O(\log^3 k)$ directly
+from $t\log(n/2)\le k\log k$. DotCSV \cite{DotGap,DotFirst} gives
+stronger estimates for that side of the dichotomy. We use the six times,
+midpoint interpolation and reconstruction from
+\cite[Sections~4--5]{DotLarge}. We give the arguments below.
+The count uses the vertical pairs of Katz and Tao \cite{KTproj}
+and the idea of iterating projection bounds on a restricted family
+\cite[Section~3]{KTsurvey}. Here we fix the difference of the two
+slopes and use a separate set of six times at each step.
+
+\begin{lemma}\label{lem:packets}
+Consider $M$ functions $f(v)=x+vy$ with $x,y\in\mathbb Q$ and
+pairwise distinct slopes $y$.
+A configuration consists of six distinct rational times $a,b,\tau,w,s,u$
+satisfying
+\[
+                  a+2\tau=b+2w,\qquad a+\tau=s+u.
+\]
+Suppose there are $r\ge0$ disjoint configurations and two distinct additional
+rational times outside them. At each of these $6r+2$ times let the
+functions take at most $N$ values, with a different set allowed at
+each time. Then
+\[
+ M\le N^{\alpha_r},\qquad
+ \alpha_0=2,\qquad
+ \alpha_{r+1}=2-\frac1{7\alpha_r-5}.
+\]
+In particular $\alpha_1=17/9$ and $\alpha_r\downarrow\alpha$.
+\end{lemma}
+
+\begin{proof}
+The recurrence is increasing as a function of its input on $[\alpha,2]$,
+and $\alpha$ is the larger root of $7x^2-19x+11=0$, giving the limit.
+Assume $M>0$. We first prove $M\ll_r N^{\alpha_r}$ uniformly in the
+times. Two values determine an affine function, giving the base case.
+For the step from $r$ to $r+1$, normalize $a=0,b=1$ in the first
+configuration by an affine change of time. This preserves both defining relations
+and distinctness of slopes. Now $\tau-w=1/2$ and $s+u=\tau$.
+
+\sub{Interpolating the midpoint.}
+Make a bipartite graph with one edge $(X,Y)=(f(0),f(\tau))$ per
+function. For $v=s,w,u$ the form $\pi_d(X,Y)=X+dY$ with
+$d=v/(\tau-v)$ is a fixed nonzero multiple of $f(v)$. The three
+coefficients are $\lambda=s/u$, $\mu=w/(\tau-w)$ and $1/\lambda$.
+
+Keep edges whose endpoints are joined in the original graph by at
+least $M^3/(64N^4)$ walks of length three. Fewer than $M/4$ edges
+are lost. Indeed, if $m\ge M/4$ were lost, their subgraph alone would
+have at least $m^4/N^4$ closed walks of length four starting on the
+left. This follows by summing squared common-neighbor counts over
+ordered pairs on the left and applying Cauchy--Schwarz twice.
+Counting by the closing edge gives strictly less than $m M^3/(64N^4)$.
+
+For a walk $X,Y',X',Y$ we have
+\[
+ \pi_\lambda(X,Y')-\frac{\lambda}{\mu}\pi_\mu(X',Y')
+       +\frac{\lambda}{\mu}\pi_{1/\lambda}(X',Y)=X+Y/\mu .
+\]
+The right side is a fixed nonzero multiple of $f(1/2)$.
+Choose one retained edge for each distinct midpoint value. The three
+projection values on the left determine this value, hence the chosen
+edge. The first and last then give $Y',X'$. Since there are at most
+$N^3$ projection triples, the number $C_0$ of retained midpoint
+values satisfies
+\[
+                     C_0\le 64N^7/M^3 .
+\]
+
+\sub{Restricting the slope difference.}
+Let $V$ consist of triples $(x,y,z)$ for which both $x+vy$ and $x+vz$
+are retained functions of $v$. Cauchy--Schwarz at time zero gives
+$|V|\gg M^2/N$. Let $V_h$ be the part with $y-z=h$. Denote by $R$
+the $6r+2$ remaining times and by $S_q$ the retained values at $q$.
+Set
+\[
+ d_h=\max_{q\in R}|S_q\cap(S_q+qh)|,\qquad
+ \sum_h d_h\le |R|N^2 .
+\]
+Indeed $q\ne0$, so an ordered pair of values at $q$ determines $h$.
+For fixed $h$ the first function determines the triple and its value
+at $q$ belongs to the displayed intersection. Applying the induction
+hypothesis to these first functions gives $|V_h|\ll_r d_h^{\alpha_r}$.
+The parts with $d_h\le D$ therefore contain
+$O_r(N^2D^{\alpha_r-1})$ triples in total. Take
+\[
+               D=c_r(M^2/N^3)^{1/(\alpha_r-1)}
+\]
+with $c_r>0$ sufficiently small. The remaining triples form a set $W$
+of size $\gg M^2/N$ with at most $K=|R|N^2/D$ different $h$.
+
+The map $F(x,y,z)=(2x+y,x+z)$ uses twice a midpoint value and a value
+at time one, so $|F(W)|\le C_0N$. For an ordered pair in $W^2$ with
+$v_i=(x_i,y_i,z_i)$ and $F(v_1)=F(v_2)$,
+record $h_1=y_1-z_1$, $x_1$ and $x_2+y_2$. Subtracting the components
+of $F$ gives
+\[
+                   z_2=(x_2+y_2)-x_1-h_1 .
+\]
+The slope $z_2$ identifies its function, giving $x_2$ and then $y_2$.
+Now $F(v_2)$ and $x_1$ give $y_1,z_1$. Thus there are at most $KN^2$
+such pairs. By Cauchy--Schwarz,
+\[
+       M^4/N^2\ll |W|^2\le C_0 K N^3\ll_r N^{12}/(D M^3).
+\]
+Substituting for $D$ gives $M^{7\alpha_r-5}\ll_r N^{14\alpha_r-11}$,
+as required.
+
+To remove the constant for each $r$, form all sums
+$\sum_{j=0}^{m-1} B^j f_j$ of $m$ functions chosen with repetition.
+Choose an integer $B$ avoiding the roots of the finitely many nonzero
+differences of the slope polynomials of distinct lists. The $M^m$
+slopes are then distinct, with at most $N^m$ values at each time.
+Apply the bound just proved, take $m$-th roots and let $m\to\infty$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:vertical}]
+By Konyagin's bound as in Section~\ref{sec:exceptional-count}, we may
+assume $n>k^2$. Put
+\[
+ H=\left\lceil\exp((\log k)^{2/3})\right\rceil,\quad
+ R_0=\lceil40\log k\rceil,\quad Q=\lceil4\log k\rceil .
+\]
+As in \cite[Section~1]{DotLarge}, we first find a common exterior
+multiple. For every positive integer $d\le k/(2R_0)$ dividing no member of $S$,
+Lemma~\ref{lem:projection} gives $Y=B-a$ divisible by $d$ and by
+$\mL(2R_0/3)$, with $0\le a<3d$. All such $Y$ coincide by
+Lemma~\ref{lem:compare}, since $\mL(2R_0/3)>3k+1$ by the prime
+number theorem. Also at most one $X_*\in S$ is divisible by
+$\mL(Q)>k$. Use $1$ for either $Y$ or $X_*$ if absent.
+
+\sub{Reducing to smaller heights.}
+Let $P=k/(4R_0 Q)$. For every prime $P<p\le 2P$ not dividing $YX_*$,
+each positive integer $q\le Q$ has $pq\le k/(2R_0)$, so $pq$ divides
+some member of $S$. At least two distinct members are divisible by
+$p$. Otherwise the only such member would be divisible by $\mL(Q)$,
+forcing $p\mid X_*$. Each pair of distinct entries accounts for at most
+one such prime since $P^2>k$. The log weight of the excluded primes is
+at most $\log((n+k)n)\le(2+o(1))k/(10^5\log^2 k)$, less than $P/2$
+for large $k$ since $P\sim k/(640\log^2 k)$. By the prime number
+theorem $\binom{t}{2}\gg k/\log^3 k$. Thus
+$t\log(n/2)\le k\log k$ gives
+$\log n\ll\sqrt{k}(\log k)^{5/2}$, so $\log n\le k^{0.6}$ for large $k$.
+
+Take primes $k/(2H)<p\le k/H$ not dividing $YX_*$. Since
+$0<|YX_*|\le(n+k)n$ and $\log n\le k^{0.6}$, only
+$O(k^{0.6}/\log k)$ primes are lost, leaving $k^{1-o(1)}$.
+For each such $p$ put
+\[
+ Z=\lfloor(n-k)/p\rfloor,\qquad
+ T_p=\{j\in[1,2H+1]\cap\mathbb Z:p(Z+j)\in S\}.
+\]
+This covers all multiples of $p$ in $S$ since $k/p<2H$.
+Every positive integer $q\le H/(2R_0)$ divides some selected $Z+j$.
+Otherwise $pq\le k/(2R_0)$ would divide no member of $S$, forcing
+$p\mid Y$. No selected $Z+j$ is divisible by all integers through $Q$,
+since that would give $p\mid X_*$.
+
+\sub{Many times for every retained prime.}
+Take any prime
+\[
+              H/(4R_0Q^2)<\rho\le H/(2R_0Q^2).
+\]
+At least three selected $Z+j$ are divisible by $\rho$. Otherwise
+choose one missing divisor through $Q$ for each of the at most two
+such entries. The product of $\rho$ and the chosen divisors would
+be at most $H/(2R_0)$ and divide none of the selected entries.
+Consequently $T_p$ contains $z+i\rho,z+j\rho,z+\ell\rho$ for some
+$1\le z\le\rho$ congruent to $-Z$ modulo $\rho$ and
+$0\le i<j<\ell\le12R_0Q^2$. Choose one triple per prime.
+By the prime number theorem and pigeonholing, at least
+$H/(\log k)^{O(1)}$ primes have the same $i,j,\ell$.
+
+Choose $\rho$ uniformly among these primes, with $z$ depending on
+$\rho$. Set
+\[
+ U=(\ell-j)(z+i\rho),\quad V=(j-i)(z+\ell\rho),\quad
+ \sigma=-\frac{\ell-j}{j-i}.
+\]
+Each of $U,V,U+V=(\ell-i)(z+j\rho)$ has at most $|T_p|$ values,
+while $U+\sigma V=-(\ell-j)(\ell-i)\rho$ determines $\rho$.
+For the input slopes $0,1,\infty$, the negative rational $\sigma$
+has rational complexity $O(\log\log k)$ since its numerator and
+denominator are at most $12R_0Q^2$ in absolute value.
+Tao's entropy estimate \cite[Example~1.2, (1.1) and Theorem~1.3(i)]{TaoSD}
+therefore gives, for an absolute $c>0$,
+\[
+ \log H-O(\log\log k)
+ \le \mathsf{H}(U+\sigma V)
+ \le \left(2-\frac{c}{\log\log k}\right)\log |T_p| ,
+\]
+where $\mathsf{H}$ denotes Shannon entropy. Thus
+$\log(|T_p|/\sqrt H)\gg\log H/\log\log k$ uniformly in $p$,
+since $\log H/(\log\log k)^2\to\infty$.
+
+\sub{Choosing common times.}
+Take $r=\lceil\log\log k\rceil$. Even after deleting $6r$ times
+from $T_p$, the square of its size divided by $H$ tends to infinity.
+Among ordered pairs $(a,\tau)$ of remaining times, only $O(H)$
+are diagonal or have either $a+\tau$ or $a+2\tau$ represented by
+fewer than ten ordered pairs for the corresponding form. Indeed
+each form takes $O(H)$ integer values. Choose a pair outside these
+exceptions. At most five representations $b+2w=a+2\tau$ repeat
+a time or use $a,\tau$. After choosing $b,w$, at most nine
+representations $s+u=a+\tau$ repeat a time or use one of the four
+already chosen. Remove the six times and repeat to obtain $r$
+disjoint configurations, then choose two further distinct times.
+
+There are at most $(2H+2)^{6r+2}=k^{o(1)}$ ordered lists.
+For a common list on $k^{1-o(1)}$ primes, the functions
+$v\mapsto p(Z+v)$ have distinct slopes and send every listed time
+into $S$. Lemma~\ref{lem:packets} gives
+$k^{1-o(1)}\le t^{\alpha_r}$. Since $\alpha_r\to\alpha$,
+this proves the first bound. The second follows from
+$t\log(n/2)\le\log(k!)\le k\log k$ by Lemma~\ref{lem:block}.
+\end{proof}
+
 \section{Verification and attribution}
 \label{sec:verification}
 
 The \href{\repo}{project repository} contains this article, its
-source, executable arithmetic checks and two Lean 4 audits. The
+source, executable arithmetic checks and three Lean 4 audits. The
 \href{\repo/tree/main/formal}{first audit} checks 14 declarations,
 including the exact projected length, orientation comparison,
 the finite counting obstruction used in the proportional extension
@@ -893,11 +1141,15 @@ and auxiliary pair bounds.
 The \href{\repo/tree/main/formal/layer}{second audit} checks five
 declarations for the unused positions, crossings, the cut at $W/j$,
 total displacement and the forced sequence of labels.
+The \href{\repo/tree/main/formal/vertical}{third audit} checks six
+statements in the vertical-pair argument, including the collision
+bound and the sum of intersection sizes after clearing denominators.
 These are conditional finite implications. The reduction from
 binomial coefficients, the cited classification, the extraction
 of witnesses, the induction on prime ranges, the analytic estimates
-and the algorithmic complexity are written proofs. For each of the
-19 checked declarations the scripts reject a change in its stated
+and the algorithmic complexity are written proofs. So are the midpoint
+interpolation, iteration and use of entropy in Section~\ref{sec:vertical}.
+For each of the 25 checked declarations the scripts reject a change in its stated
 type and audit its axiom dependencies. They also request fresh
 kernel replay. The allowed axioms are \texttt{propext},
 \texttt{Classical.choice} and \texttt{Quot.sound}.
@@ -913,7 +1165,7 @@ the exhaustive algorithm.
 
 Javi Lopez used OpenAI Codex extensively in the research, proof
 development, preparation of the manuscript, programming and
-verification. The related arguments in \cite{DotGap,DotFirst,DotLarge}
+verification. A separate Claude review helped clarify the discard rule and the hypotheses of Theorems~2 and~3. The related arguments in \cite{DotGap,DotFirst,DotLarge}
 are attributed to DotCSV. No claim is made here for the earlier
 height or deficiency estimates.
 
@@ -953,6 +1205,15 @@ binomial coefficients and related problems}. Acta Arith.
 of the least prime factor of a binomial coefficient}. Math. Comp.
 \textbf{61} (1993), 215--224.
 
+\bibitem{KTproj} N. H. Katz and T. Tao.
+\href{https://arxiv.org/abs/math/9906097v3}{Bounds on arithmetic
+projections, and applications to the Kakeya conjecture}.
+Math. Res. Lett. \textbf{6} (1999), 625--630.
+
+\bibitem{KTsurvey} N. Katz and T. Tao.
+\href{https://arxiv.org/abs/math/0010069v2}{Recent progress on the
+Kakeya conjecture}. arXiv:math/0010069v2 (2000).
+
 \bibitem{Konyagin} S. V. Konyagin.
 \href{https://doi.org/10.1112/S0025579300007555}{Estimates of the least
 prime factor of a binomial coefficient}. Mathematika \textbf{46}
@@ -971,6 +1232,10 @@ of a binomial coefficient}. arXiv:2612.35241 (2026).
 \href{https://doi.org/10.1017/S0305004100075927}{On primes not
 dividing binomial coefficients}. Math. Proc. Cambridge Philos.
 Soc. \textbf{113} (1993), 225--232.
+
+\bibitem{TaoSD} T. Tao.
+\href{https://arxiv.org/abs/2511.15135v1}{Sum-difference exponents for
+boundedly many slopes, and rational complexity}. arXiv:2511.15135v1 (2025).
 
 \end{thebibliography}
 \end{document}

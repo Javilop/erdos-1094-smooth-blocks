@@ -47,3 +47,12 @@ The five controls require rejection of zero, an invalid projected count,
 an irregular block, an insufficient cap K+1 for the translation of
 64,…,69, and an attempt to omit shift 2. These finite checks prove no
 asymptotic estimate and do not resolve the unrestricted problem.
+
+## Vertical pairs in Section 8
+
+Run `python3 -B checks/vertical.py` at the repository root. The script tests
+the interpolation identity on 5,022 walks in 62 configurations, detects
+a sign change, checks 22,955 ordered collisions over 2,187 lists of rows,
+and computes the first twelve updates of the exponent as exact fractions.
+These tests illustrate the counts for small inputs. The general collision
+bound and the charging argument are in [Lean](../formal/vertical/README.md).
