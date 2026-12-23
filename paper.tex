@@ -1,0 +1,976 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=23mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,mathtools,amssymb,amsthm,booktabs,xcolor,fancyhdr,graphicx}
+\definecolor{ink}{HTML}{15334B}
+\definecolor{teal}{HTML}{006862}
+\usepackage[pdfencoding=auto,colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal]{hyperref}
+\hypersetup{pdftitle={Prime support and enumeration of exceptional binomial coefficients},pdfauthor={Javi Lopez}}
+\newcommand{\repo}{https://github.com/Javilop/erdos-1094-smooth-blocks}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{teal}ERD\H OS\enspace 1094\quad / \quad NUMBER THEORY}
+\fancyhead[R]{\footnotesize\sffamily\color{ink}Exceptional binomial coefficients}
+\fancyfoot[L]{\footnotesize\sffamily\color{ink}Javi Lopez\qquad\href{\repo}{\color{teal}Paper and supporting files on GitHub}}
+\fancyfoot[R]{\footnotesize\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+\setlength{\emergencystretch}{1.2em}
+\allowdisplaybreaks[1]
+\linespread{1.05}\setlength{\parskip}{2pt plus 1pt}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\lf}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\mL}{\mathcal L}
+\newcommand{\sub}[1]{\par\medskip\noindent{\color{teal}\bfseries #1}\enspace}
+\newcommand{\vpr}{v_\ell}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{ink}Prime support and enumeration of\\[3pt]
+exceptional binomial coefficients\par}
+\medskip
+{\large Javi Lopez}\qquad 23 December 2026\\[4pt]
+{\small\href{\repo}{\texttt{github.com/Javilop/erdos-1094-smooth-blocks}}}
+\end{center}
+
+\begin{abstract}
+Let $2k\le n$ and suppose every prime factor of $\binom nk$ exceeds
+$\max(k,n/k)$. In the block $n-k+1,\ldots,n$ there is a $k$-smooth
+entry whose set of prime divisors differs from a final interval of
+the primes through $k$ by $o(k/\log k)$ elements, as $k\to\infty$.
+For $\log n\gg k$ we locate this entry and prove a corresponding
+divisibility result at a shifted endpoint. We give an exhaustive
+algorithm at fixed $k$ with bit cost $\exp(o(k/\log k))$.
+Separately, we bound the number of exceptional pairs with $n\le X$
+by $X^{0.525+o(1)}$, or $X^{0.52+o(1)}$ using a preprint on short
+intervals. The counting argument uses only the obstruction at the
+central multiple of $k$ and simultaneous restrictions on residues.
+\end{abstract}
+
+\sub{Scope.}
+Let $n,k$ be positive integers. Call a pair satisfying the conditions
+in the abstract exceptional. These are partial results on
+\href{https://www.erdosproblems.com/1094}{Erd\H os problem 1094}
+\cite{ELS88,ELS93}. The estimates allow an infinite exceptional set.
+All logarithms are natural unless a base is displayed.
+A $k$-smooth number has no prime factor exceeding $k$. We use
+$\pi(u)$ for the number of primes at most $u$.
+
+\sub{How the search changes.}
+Riasat \cite[Theorem~5.2]{Riasat} bounds the number of candidates from
+the classical quotient obstruction by
+$\exp(((\log 2)^2+o(1))k/\log k)$ for $n>k^2$ and gives an efficient
+split search in finite examples. Our algorithm enumerates by a short
+list of changes to a prime interval. The bound is asymptotic and says
+nothing about the fastest method at small $k$.
+
+\sub{Earlier projections.}
+DotCSV's notes \cite{DotGap,DotFirst,DotLarge} on this problem are
+particularly relevant. They use projections to blocks with no smooth
+entry, a common exterior multiple and sieving at a smooth entry.
+Section~4 of \cite{DotFirst} locates the first smooth entry for
+$\log n\le k/140$ under its small-deficiency condition. The notes state a bound $\log n\le (1/2+o(1))k$ and stronger restrictions
+in terms of the number of smooth entries. We give all necessary
+arguments here, crediting these antecedents. Our main structural steps
+are to extend the exterior divisibility to a positive fraction of $k$,
+and then to count the positions of prime multiples across successive
+ranges of primes. This pins down the support of the first smooth entry
+in a suitable orientation. The proof of the counting bound in
+Section~\ref{sec:exceptional-count} is independent of these steps.
+
+\section{Counting exceptional pairs}\label{sec:exceptional-count}
+
+Let $E_{\rm all}(X)$ count the positive integer pairs $(n,k)$ with
+$2k\le n\le X$ for which every prime factor of $\binom nk$ exceeds
+$\max\{k,n/k\}$. In the range $n>k^2$, Riasat
+\cite[Theorem~5.3]{Riasat} obtained an upper bound
+$X\exp(-c\sqrt{\log X}\log\log X)$ up to a constant factor, for some
+$c>0$. We use primes just above $k/2$ to restrict the possible residues
+of $n$ simultaneously.
+
+\begin{theorem}\label{thm:exceptional-count}
+The estimate of Baker, Harman and Pintz \cite{BHP} gives
+$E_{\rm all}(X)\le X^{0.525+o(1)}$.
+Using the short-interval estimate in Li's preprint
+\cite[Theorem~2, version~8]{Li} gives
+$E_{\rm all}(X)\le X^{0.52+o(1)}$.
+\end{theorem}
+
+\begin{proof}
+Put $L=\log X$. The case $k=1$ contributes nothing.
+For $k\ge2$ we have $n>k+1$, and no prime at most $k$ divides
+$\binom nk$. Thus Konyagin's lower bound for good binomial coefficients
+\cite{Konyagin} gives $\log n\gg(\log k)^2$.
+In particular $k\le\exp(O(\sqrt L))$, so the entire range $n\le k^2$
+contributes $X^{o(1)}$ pairs.
+
+For $n>k^2$ the integer $D=k\lfloor n/k\rfloor$ is $k$-smooth.
+Indeed, a prime $p>k$ dividing $D$ would divide $\binom nk$ since
+$n-k<D\le n$, yet $p$ would divide $\lfloor n/k\rfloor$.
+Take $Y=L^{39/20}$. For $k\le Y$ the data $(D,k,n-D)$ determine
+the pair. Rankin's bound at exponent $1/2$ gives at most
+\[
+  Y^2 X^{1/2}\prod_{p\le Y}(1-p^{-1/2})^{-1}
+  \le Y^2 X^{1/2}\exp(O(\sqrt Y))
+  = X^{1/2+o(1)}
+\]
+such pairs, since $\sum_{j=2}^{\lfloor Y\rfloor}j^{-1/2}\ll\sqrt Y$.
+
+Now fix $k>Y$. We use an exponent $\alpha\in[0.52,1)$ for which
+\[
+  \#\{p\text{ prime}: k/2<p\le k/2+2k^\alpha\}
+  \gg_\alpha k^\alpha/\log k.
+\]
+The product of these primes exceeds $X$ for all sufficiently large $X$,
+since $k^\alpha> L^{39\alpha/20}$ and $39\alpha/20>1$.
+All the primes are below $k$. Taking successive primes until the next
+one would make the product exceed $X$, we obtain a squarefree product
+$M$ with $X/k<M\le X$.
+For each $p\mid M$, the first summand in Legendre's formula for
+the $p$-adic valuation of $\binom nk$ vanishes, as all summands
+are nonnegative. Hence
+\[
+ n\bmod p\ \ge\ k\bmod p=k-p,
+\]
+leaving just $2p-k\le4k^\alpha$ possible residues.
+By the Chinese remainder theorem the number of admissible $n$ is at most
+\[
+ \left(\frac{X}{M}+1\right)\prod_{p\mid M}4k^\alpha
+ \le (k+1) M^{\alpha+O(1/\log k)}
+ \le X^{\alpha+o(1)} .
+\]
+Here each $p>k/2$, and the error is uniform since
+$Y<k\le\exp(O(\sqrt L))$. Summing over these $k$ costs only
+$X^{o(1)}$.
+
+For $\alpha=0.525$ the required prime count follows from the last
+display of \cite[p.~562]{BHP} at $x=k/2$.
+For each fixed sufficiently small $\varepsilon>0$, set
+$\alpha=0.52+\varepsilon$ and apply \cite[Theorem~2]{Li}
+with $\theta=0.52$ at $x=k/2+2k^\alpha$.
+The interval $(x-x^\alpha,x]$ lies in the required range, and
+the stated lower constant exceeds $0.004$. Letting $\varepsilon$
+decrease to zero proves the second bound.
+\end{proof}
+
+\section{Smooth entries and short projections}\label{sec:blocks}
+
+From now on $(n,k)$ is exceptional and $n>k^2$. The $y$-smooth part of a nonzero integer is the product of all powers in its prime factorization with base at most $y$, ignoring the sign. Write
+\[
+  C=(n-k,n]\cap\mathbb Z,\qquad
+  S=\{x\in C:x\text{ is }k\text{-smooth}\},\qquad t=|S|.
+\]
+We use the following classical facts about good binomial coefficients and the deficiency $t$, in the terminology of \cite{ELS88,ELS93}. We include the arguments to specify exactly which features of the exceptional set are used.
+
+\begin{lemma}\label{lem:block}
+The product of the $k$-smooth parts in $C$ is $k!$. Every $x\in C\setminus S$ has the form $up$ with $u<k$ and $p>n/k$ prime. The entry $D=k\lfloor n/k\rfloor$ belongs to $S$. For $x\in S$, putting $r_x=n-x$, $s_x=k-1-r_x$ gives
+\[
+ x\mid\mL(k),\qquad x\mid \frac{k!}{r_x!s_x!},\qquad
+ \mL(z)=\operatorname{lcm}\{1,\ldots,\lfloor z\rfloor\}.
+\]
+\end{lemma}
+\begin{proof}
+For each prime $\ell\le k$ every power $b=\ell^v$, $v\ge1$, has exactly $\lfloor k/b\rfloor$ multiples in $C$. Indeed, each count is at least this large and by Legendre the sum of the excesses is zero. This proves the product assertion, the lcm bound and
+\begin{equation}\label{eq:nocarry}
+             n\bmod b\ \ge\ k\bmod b .
+\end{equation}
+All prime factors above $k$ must exceed $n/k$, since they divide the binomial coefficient. Two such factors already exceed $n$ in product. Removing one leaves an integer less than $k$, so none occurs in $D$. Finally if $b\mid x$ then $r_x\bmod b\ge k\bmod b$. Hence
+$\lfloor k/b\rfloor-\lfloor r_x/b\rfloor-\lfloor s_x/b\rfloor=1$.
+For other powers the difference is nonnegative. Summing gives the last divisibility.
+\end{proof}
+
+\sub{What we use from the classification of Erd\H os, Lacampagne and Selfridge.}
+Suppose that in a block $N+1,\ldots,N+K$ of positive integers all the $K$-smooth parts are at most $K$. They form a permutation of $1,\ldots,K$ by \cite[Theorem~1]{ELS88}. A consequence of \cite[Theorem~2 and Table~1]{ELS88} is that for $K\ge300$, either $N$ or $-N-K-1$ is congruent to some $h\in\{0,1,2\}$ modulo $\mL(K/3)$.
+
+Here is the extraction of this consequence from their list. Orient the block by the symmetric flip if needed, so that before swaps the smooth labels at the ordinary positions are $i+h$. The identity, the $t$-shift and the $r(u,j)$ family have respectively $h=0,1,2$. On the tails of the latter two types, $K+1$ is prime in the shift case, whereas in the $r$ case $K+1=2p$ and $K+2$ is prime with $p>K/3$ prime. The tail labels $1$ or $2,1$ therefore preserve divisibility at every prime power up to $K/3$. The displaced primes in the $r$ family and the prime moved in the double swap with label $2$ exceed $K/3$. A prime-power swap interchanges $p^a$ and $p^{a-1}$ only if $K<p^a+p^{a-1}$, so it too preserves divisibility at all prime powers up to $K/3$. Thus each such power divides a label exactly where it divides $i+h$. Taking any one of its occurrences proves the congruence, including when the block has been reversed and negated.
+
+\begin{lemma}[Projection]\label{lem:projection}
+Let $1\le d\le k$ divide no element of $S$. Put $K=\lfloor k/d\rfloor$. For $K\ge300$ there are $B\in\{n-k,-n-1\}$ and an integer $0\le a<3d$ such that
+\begin{equation}\label{eq:common}
+                 d\,\mL(K/3)\mid B-a .
+\end{equation}
+\end{lemma}
+\begin{proof}
+There are at least $K$ multiples of $d$ in $C$. After division by $d$, their $k$-smooth parts are at most $K$ by Lemma~\ref{lem:block}. If there were $K+1$ such consecutive quotients, one would be divisible by $K+1$. Here $d>1$ since $S$ contains $D$, so $K+1\le k$. This is impossible. The $K$ quotients now meet the hypotheses of the classification above. In either orientation the start before the first quotient is $\lfloor B/d\rfloor$. Taking $a=(B\bmod d)+hd$ proves the assertion.
+\end{proof}
+
+
+\begin{lemma}\label{lem:compare}
+Suppose two expressions $Y=B-a$ and $Y'=B'-a'$ of this kind have
+shifts between zero and $k$ and are divisible by a common modulus
+greater than $3k+1$. Then $B=B'$ and $a=a'$.
+\end{lemma}
+\begin{proof}
+For equal orientations, subtract. For opposite orientations their
+sum would be $-k-1-a-a'$, a nonzero multiple of the modulus of
+absolute value at most $3k+1$.
+\end{proof}
+
+\section{Alignment for exponentially large entries}\label{sec:initial}
+
+Suppose now that $c>0$ is fixed, $\log n\ge ck$ and $k$ tends to infinity.
+Implicit constants in this section may depend on $c$.
+
+\begin{lemma}\label{lem:interior}
+There are boundedly many $x\in S$, and both $r_x$ and $s_x$ exceed
+$\delta k$ for some $\delta>0$ depending only on $c$.
+\end{lemma}
+\begin{proof}
+Write $\Lambda$ for the von Mangoldt function and $\psi$ for its summatory
+function. Each prime power $j\le k$ divides at most
+$\min(t,\lfloor k/j\rfloor)$ members of $S$. Thus
+\[
+ t\log(n-k+1)\le t\psi(k/t)+k\sum_{k/t<j\le k}\frac{\Lambda(j)}j
+ \ll k(1+\log t)
+\]
+by Chebyshev's bound and partial summation. This bounds $t$ in terms
+of $c$. The inequality
+$n-k < x\le k\binom{k-1}{r_x}$ and $\binom{m}{j}\le(em/j)^j$
+for $1\le j\le m$ give the rest by symmetry.
+\end{proof}
+
+\begin{lemma}\label{lem:marginal}
+Fix $0<\alpha<1/5$. For every $x\in S$, at most a proportion
+$1/2+o(1)$ of the primes in $(k^\alpha,2k^\alpha]$ divide $x$.
+\end{lemma}
+\begin{proof}
+For $u\in\{k,r_x,s_x\}$ the fractional parts $\{u/p\}$ over the indicated
+primes have mean $1/2+o(1)$ uniformly. Indeed, for each fixed nonzero
+integer $m$, Sander's estimate \cite[Lemma~1]{Sander} with a single
+frequency and exponent one gives, with $e(z)=\exp(2\pi i z)$,
+\[
+ \sum_{p\le z}e(mu/p)\ll_{m,\delta,\alpha} z^{1-\eta}
+ \qquad (z=k^\alpha,\ 2k^\alpha)
+\]
+for some $\eta>0$. In that estimate $\log z/\log(|m|u)$ is bounded
+below, $z^{3/2}u^{-1/2}$ saves a power and the last term is
+$O_m(z^{5/6})$ before logarithms. Negative $m$ follow by conjugation.
+Subtract, use the prime number theorem and apply Weyl's criterion.
+Now
+\[
+ \lfloor k/p\rfloor-\lfloor r_x/p\rfloor-\lfloor s_x/p\rfloor
+ =\frac1p-\{k/p\}+\{r_x/p\}+\{s_x/p\}
+\]
+is zero or one and has mean $1/2+o(1)$. It equals one when $p\mid x$
+by Lemma~\ref{lem:block}. Only the three separate means are needed.
+\end{proof}
+\begin{lemma}\label{lem:start}
+There exist $B\in\{n-k,-n-1\}$, $0\le a\ll_c\log k$ and $Y=B-a$
+such that
+\[
+                     \mL(k/(C_c\log k))\mid Y
+\]
+for a positive constant $C_c$. For every $x\in S$, let $T_x$ be
+the unique integer in $[a+1,a+k]$ with $x=|Y+T_x|$. After decreasing
+$\delta$ we have $\delta k\le T_x\le (1-\delta)k$.
+\end{lemma}
+\begin{proof}
+Fix an integer $t_0$ bounding $t$, and put $\alpha=1/(20(t_0+1))$.
+For each $x\in S$ choose a prime from Lemma~\ref{lem:marginal} that
+does not divide $x$. Their product $d\le k^{1/10}$ divides none of $S$.
+Projecting gives an initial integer $Y=B-a$ divisible by $\mL(k^{4/5})$,
+with $0\le a<3d$. In the forward orientation $T_x=a+k-r_x$ and in
+the reverse orientation $T_x=a+1+r_x$. Lemma~\ref{lem:interior}
+gives the claimed bounds.
+
+By the prime number theorem some prime $d'\le (2t_0+2)\log k$ does not
+divide $\prod_{x\in S}T_x$. Since $d'\mid Y$, it divides none of $S$.
+Projection at $d'$ gives the stronger divisibility and size bound.
+The orientations and shifts in the two applications coincide, by
+Lemma~\ref{lem:compare} with the
+common modulus $\mL(k^{4/5})$.
+\end{proof}
+
+\section{Extending the congruence to a positive fraction of the block}
+\label{sec:proportional}
+
+\begin{theorem}\label{thm:alignment}
+For each $c>0$ there is $A_c>0$ with the following property.
+If $\log n\ge ck$ and $k$ is sufficiently large, then for one of
+$B=n-k$ and $B=-n-1$ there is an integer $0\le a\le A_c$ such that
+\[
+                        \mL(k/A_c)\mid B-a .
+\]
+In particular $k$ is a bounded multiple of a prime power, with the
+bound depending only on $c$.
+\end{theorem}
+
+\begin{proof}
+Use $a,B,Y$ from Lemma~\ref{lem:start}. Call a prime power aligned
+when it divides $Y$. Let $P$ be the least unaligned prime power.
+We show that $M=k/P$ is bounded. Suppose instead, along a sequence,
+that $M\to\infty$. We already know $M\ll_c\log k$.
+
+\sub{A projection that must fail.}
+Take any integer $M/8\le d\le M/7$ and put $K=\lfloor k/d\rfloor$.
+There is an $x\in S$ divisible by $d$ and an unaligned prime power
+$b=\ell^v$ dividing $x$ with
+\begin{equation}\label{eq:threshold}
+                     P\le b\le U_\ell\ell^{v_\ell(d)}.
+\end{equation}
+Here $U_\ell=\max(K+1,\lfloor K\ell/(\ell-1)\rfloor)$.
+Suppose no such $x,b$ exist. For every $x$ in $C$ divisible by $d$,
+and every prime power $\ell^w\le U_\ell$ dividing $x/d$, record the
+power $\ell^w$. For each prime use only the highest recorded power
+and let $G_x$ denote their product. Then
+\begin{equation}\label{eq:truncate}
+                             G_x\le K .
+\end{equation}
+For $x\notin S$ this follows from Lemma~\ref{lem:block}, since $U_\ell
+\le2K\le k$ for large $M$. For $x\in S$, $d<P$ implies $d\mid Y$
+and $d\mid T_x$. For each recorded power $\ell^w$,
+$\ell^{w+v_\ell(d)}$ divides $x$ and hence $Y$ by our supposition.
+Thus $\ell^w\mid T_x/d$, so $G_x\le T_x/d\le(1-\delta)k/d<K$.
+
+\sub{Why truncation is enough.}
+There are exactly $K$ quotients, since $K+1$ consecutive quotients
+include a multiple of $K+1$, contradicting \eqref{eq:truncate}.
+For each prime $\ell\le K$ let $w$ be the largest power of $\ell$ at
+most $K$. Fewer than $\ell$ quotients are divisible by $w$. Otherwise
+$K\ge1+(\ell-1)w$ and one of these consecutive multiples of $w$ is
+divisible by $\ell w$. But $K<\ell w\le U_\ell$, so this power would
+have been recorded.
+
+We can therefore translate the entire quotient block by a multiple of
+$\mL(K)$ so that none of its members is divisible by $\ell w$,
+simultaneously for all $\ell\le K$. Each multiple of $w$ forbids one
+residue modulo $\ell$ for the multiplier of $\mL(K)$, and the Chinese
+remainder theorem applies. Choose a positive translation. The new
+$K$-smooth parts are precisely the old gcds with $\mL(K)$, all at
+most $K$. This extra translation matters because the smooth parts of
+the original quotients can include powers greater than $K$.
+
+By the classification, in one orientation the start before the first
+quotient is congruent to a shift at most two modulo $\mL(K/3)$. The
+translation is invisible modulo this lcm. Returning to the original
+interval gives a $Y'=B'-a'$ with $0\le a'<3d$ divisible by $d\mL(K/3)$.
+Since $K\ge7P-1$, both $Y$ and $Y'$ are divisible by $\mL(P-1)>8k$.
+The same comparison as before gives $Y=Y'$. This is impossible as
+$P\mid\mL(K/3)$ and $P\nmid Y$, proving \eqref{eq:threshold}.
+
+\sub{Several projections through a common entry.}
+Choose a sufficiently large integer $H$ depending only on $c$ and set
+$F=\mL(10H)$. For $u=1,\ldots,3t_0+1$ choose distinct primes $z_u$
+so that
+\[
+       d_u=H F^u z_u\in[M/8,M/7].
+\]
+This is possible by the prime number theorem for $M$ sufficiently
+large, since $H,t_0$ are fixed. In particular $z_u\gg_c M$ and all
+$z_u>10H$. By \eqref{eq:threshold}, one common $x\in S$ is a witness
+for at least four choices. Use the least such $u$, and put $d=d_u$,
+$g=d/H$, $T=T_x$. All four chosen divisors divide both $x$ and $T$,
+since they are below $P$.
+
+Let $b=\ell^v$ be the witness for this $d$. In fact $\ell>10H$ and
+$\ell\ne z_u$. Otherwise $\ell\le M$ and the largest power of $\ell$
+strictly below $P$ divides both $Y$ and $x$, hence $T$. That power
+is at least $P/\ell$. The other three primes $z$ divide $T$ and are
+coprime to this power, giving $T\gg_c (P/M)M^3$, impossible since
+$T\le k=PM$. Consequently $\ell\nmid d$ and
+\[
+                  P\le b\le U_\ell\le9P
+\]
+for large $H,M$, since $K\le8P$.
+
+For every $1\le j\le10H$ the integer $e=gj$ divides both $T$ and $x$.
+Indeed the lcm of $d$ and any one of the larger-index divisors is a
+multiple of $dF$. Also $\gcd(e,b)=1$, so $eb\mid x$.
+
+\sub{Producing too many smooth entries.}
+Use the integers $j$ for which
+\begin{equation}\label{eq:shortband}
+                         T/40 < V=T-gjb < T/20 .
+\end{equation}
+The corresponding real interval lies in $(0,10H)$ since
+$k\le8gHP$ and $b\ge P$. Its length is $T/(40gb)\ge7\delta H/360$,
+as $7gHP\le k$. We have $e\mid V$ and $V/e<b/19<P$.
+
+If a power at least $P$ of a prime $r$ divides $V$, then $r\mid e$,
+so $r\le10H$ or $r=z_u$. Each such $r$ eliminates at most one $j$.
+Indeed the least power of $r$ at least $P$ cannot divide two of the
+values of $V$, since $r\nmid b$ and $0<g|j-j'|\le10d<P$.
+
+The prime number theorem permits $H$ large enough that
+$7\delta H/360-1-\pi(10H)-1>t_0$. For each of the remaining $j$,
+all prime powers dividing $V$ are below $P$, so $V\mid Y$. As
+$a=o(k)$, $V$ is a natural label in $[a+1,a+k]$. The entry $|Y+V|$
+is divisible by $V$ and by $b$ since $b\mid x$ and $V=T-eb$.
+But $b\nmid V$. Its $k$-smooth part is therefore at least
+$\ell V>k$ for $H$ large, so it lies in $S$. These entries are
+distinct and outnumber $t_0$, the required contradiction.
+
+We have proved $P\gg_c k$. The shift $a$ is now bounded as well.
+Take two distinct fixed primes greater than twice an upper bound
+for $k/P$. If $a$ reaches their product, some $Z$ in $(k,k+a]$ is
+a multiple of both. Each prime power dividing $Z$ is at most $Z$
+divided by one of the two primes, hence is below $P$ for large $k$.
+Thus $Z\mid Y$ and $Z$ is $k$-smooth. This would give a smooth
+entry at the tail label $Z$, contrary to Lemma~\ref{lem:start}.
+Finally if every prime power dividing $k$ were below $P$, then
+$k\mid Y$ and $k\mid D$ would give $k\mid T_D$ with $0<T_D<k$.
+This proves the last assertion.
+\end{proof}
+
+\section{Two sieve estimates}\label{sec:sieve}
+
+Write $\omega(m)$ for the number of distinct prime factors of $m$.
+The estimates in this section are used to bound cardinalities
+asymptotically. The algorithm will count the relevant finite sets
+directly.
+
+\begin{lemma}\label{lem:sieve}
+The following estimates are uniform as $k\to\infty$.
+\begin{enumerate}
+\item For $1\le T\le 2k$, a set of primes $b\in(\sqrt k,k]$
+omitting one specified nonzero class modulo each prime
+$(\log k)^2<p\le k^{1/5}$ not dividing $T$ has size $o(k/\log k)$.
+\item For $0<|h|\le (\log k)^2$, the number of integers $b\le k$
+for which $b,b+h,b+2h$ are all primes above $\sqrt k$ is
+\[
+           \ll \frac{k}{\log^3 k}(\log\log(10+|h|))^3.
+\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Suppose $\mathcal A\subseteq[1,k]\cap\mathbb Z$ omits $\nu_p$
+classes modulo $p$ for primes $p$ in some set $\mathcal P$, with
+$1\le\nu_p<p$. Use $Q=\lfloor\sqrt k\rfloor$. For a squarefree
+$q\le Q$ supported on $\mathcal P$, form the product of the local
+functions which are one off the forbidden classes and
+$-(p-\nu_p)/\nu_p$ on them, for $p\mid q$. Its normalized Fourier
+coefficients modulo $q$ are supported on reduced frequencies since
+each factor has mean zero. By Parseval the sum of their squared
+moduli is $\prod_{p\mid q}(p-\nu_p)/\nu_p$. Sum over $\mathcal A$
+and use Cauchy--Schwarz to get
+\[
+ |\mathcal A|^2\prod_{p\mid q}\frac{\nu_p}{p-\nu_p}
+ \le\sum_{b\bmod q}^{*}|F(b/q)|^2,\qquad
+ F(\alpha)=\sum_{v\in\mathcal A} e(v\alpha).
+\]
+The reduced fractions are $Q^{-2}$-separated on the circle. Bound
+each value of $|F|^2$ by its average on a centered interval of that
+length plus the integral there of $2|F F'|$. Summing gives at most
+$(Q^2+4\pi k)|\mathcal A|$ by Parseval. It follows that
+\[
+  |\mathcal A|\ll k/G,\qquad
+  G=\sum_{\substack{q\le Q,\ q\ {\rm squarefree}\\
+                     p\mid q\Rightarrow p\in\mathcal P}}
+               \prod_{p\mid q}\frac{\nu_p}{p-\nu_p}.
+\]
+
+In both applications restrict to $p\le k^{1/100}$ and take $\nu_p\le3$.
+At least half the mass of $\prod_{p\in\mathcal P}(1+\nu_p/p)$ comes
+from terms with $q\le Q$. Indeed, under the probability distribution
+obtained by normalizing the expansion, the mean of $\log q$ is at
+most $3\sum_{p\le k^{1/100}}(\log p)/p=(3/100+o(1))\log k$.
+Apply Markov's inequality. This gives
+$G\gg\prod_{p\in\mathcal P}(1+\nu_p/p)$.
+
+In the first case choose primes above $(\log k)^2$ not dividing
+$T$, with the two omitted classes being zero and the given nonzero
+class. The omitted prime divisors of $T$ in this range have reciprocal
+sum $o(1)$. Mertens' theorem gives $G\gg(\log k/\log\log k)^2$.
+In the second case take all primes up to the cutoff not dividing $6h$,
+with classes $0,-h,-2h$. Mertens' theorem gives
+$G\gg(\log k)^3\prod_{p\mid6h}(1-1/p)^3$.
+For $m\ge1$, the product $\prod_{p\mid m}(1-1/p)^{-1}$ is
+$O(\log\log(10+m))$, by splitting at $\log(10+m)$ and counting
+the larger divisors. This proves both estimates.
+\end{proof}
+
+\begin{lemma}[Shared primes]\label{lem:shared}
+Assume $\log n\ge ck$ as in Theorem~\ref{thm:alignment}.
+Write $x=|Y+W|\in S$, let $m=\max(W-a-1,k+a-W)$, and choose
+$\sigma\in\{1,-1\}$ pointing along the longer side, so that
+$W+\sigma b$ is a position whenever $1\le b\le m$.
+Only $o(k/\log k)$ distinct primes at most $m$ divide $x$. In particular
+\[
+           \log n\le k-m+o(k)=\min(W,k-W)+o(k).
+\]
+\end{lemma}
+\begin{proof}
+We use the neighboring-multiple observation of \cite[Section~4]{DotGap},
+with the side of the block specified. Put $J=\lceil\log_2 k\rceil$.
+The primes at most $\max(\sqrt k,k/J)$ already cost $o(k/\log k)$.
+If $b$ is a larger prime at most $m$ dividing $x$, then at most $t-1$
+such $b$ give $|Y+W+\sigma b|\in S$. All others avoid $-\sigma W$
+modulo every prime $J^2<p\le k^{1/5}$ not dividing $W$. Indeed,
+$p\mid Y$, and a hit would give the entry a smooth divisor $bp>k$.
+Lemma~\ref{lem:sieve}(1) applies with the same proof starting at
+$J^2$. The extra powers in $\mL(k)$ beyond the first contribute
+$O(\sqrt k\log k)$ to its logarithm. Thus the primes above $m$
+supply $\log n+o(k)$ of the logarithm of $x$. Apply the prime number
+theorem and use $a=O_c(1)$.
+\end{proof}
+
+\section{The first smooth entry}\label{sec:layer}
+
+Use the orientation of Theorem~\ref{thm:alignment} and let $T$ be
+the smallest $W$ such that $|Y+W|\in S$, with $a+1\le W\le k+a$.
+Write $U=\min(T,\lfloor k/2\rfloor)$. For clarity, $T$ is the first
+position in the oriented interval, and need not be the position of $D$.
+
+\begin{theorem}\label{thm:location}
+For fixed $c>0$ and $\log n\ge ck$,
+\[
+ \#\{p\le U:p\text{ prime},\ p\nmid Y\}=o(k/\log k),
+ \qquad T=\log n+o(k).
+\]
+In particular $T\le k/2+o(k)$. If $x=|Y+T|$ then
+\[
+  \#\big(\{p:p\mid x\}\mathbin{\triangle}\{p:k-T<p\le k\}\big)
+       =o(k/\log k),
+\]
+where $p$ runs over primes and $\triangle$ denotes symmetric difference.
+\end{theorem}
+
+The argument uses the order of prime multiples and the counting of
+displacements, as in \cite[Sections~2--4]{DotFirst}. Here the bounded
+shift makes it possible to count losses across a bounded number of
+prime ranges up to the full cutoff $U$. We locate the multiples in the oriented
+interval. The first multiple of $p$ can occur a little to the right of
+$p$. A large displacement to its left consumes a place needed for an
+earlier prime. Counting available places at every cut gives both a
+bound on positions in $S$ and a bound on total displacement.
+
+\begin{lemma}\label{lem:layers}
+Let $A\ge3$ be an integer with $a\le A$, $\mL(k/A)\mid Y$ and
+$k/A\le U$. Suppose $(k/A)^2>k+a$ and $A^2\le k/A$.
+There are at most $E=E(A,t)$ exceptional primes in $(k/A,U]$
+outside of which the following properties hold.
+
+For $M=\lfloor k/p\rfloor$ list in increasing order the $M$ positions
+$w_i$ at which $p\mid Y+w_i$. For each $1\le i\le M$,
+\begin{equation}\label{eq:slot}
+  |Y+w_i|\notin S,\qquad
+  w_i=i q_i,\qquad k/A<q_i\le p+a,\qquad q_i\text{ prime}.
+\end{equation}
+Over the primes outside the exceptional set,
+$\sum_p(p-q_1)_+\le Ek$, where $z_+=\max(z,0)$.
+One may take $E$ by starting at zero and, once for each
+$M=A-1,A-2,\ldots,2$, updating
+\begin{equation}\label{eq:rec}
+ F=(A+2)(E+2A+3),\qquad
+ E\ \longleftarrow\ E+F+At(F+2A+3)+F+A+1 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Lemma~\ref{lem:block} gives the exact number of positions.
+We have $w_i=w_1+(i-1)p$ and $w_1\le p+a$. At any of these
+positions whose entry is outside $S$, write the smooth part as
+$p u_i$ with $u_i\le M$. We claim that $w_i=u_i v_i$, with $v_i=1$
+or a prime above $k/A$. Indeed each prime power in $u_i$ divides
+$Y$, so divides $w_i$. A further factor $\ell\le k/A$ of $w_i/u_i$
+would give an extra power in the entry. For $\ell\mid u_i$ the
+next power is at most $A^2$ and hence also divides $Y$. For
+$\ell\nmid u_i$ we need only $\ell\mid Y$. This proves the claim
+since $(k/A)^2>k+a$.
+
+\sub{Filling the earlier positions.}
+Group the primes by $M$, in decreasing order of $M$. The current
+group is
+\[
+           B<p\le\min(k/M,U),\qquad B=k/(M+1).
+\]
+Skip empty ranges. Assume \eqref{eq:slot} holds for earlier groups
+except for at most $E$ primes, with the accumulated displacement
+at most $Ek$. For each fixed $1\le u\le M$, every retained earlier
+prime occupies a position $u q$ for a prime $k/A<q\le B+a$.
+They occupy distinct positions since a nonsmooth entry cannot
+accommodate two primes above $k/A$. Consequently, of the positions
+$u q$ with prime $k/A<q\le B+a$, at most $E+A+1$ are available
+for new nonsmooth entries divisible by primes of the current group.
+This uses all primes in $(k/A,B]$ before the discards. Only the last
+nonempty group can be truncated at $U$.
+
+We have $w_i\le i p+a$ and
+$w_i\le k+a-(M-i)p\le(i+1)B+a$. At a nonsmooth position with
+$u_i>i$, either $v_i=1$ or $v_i\le B+a$. Exclude primes with
+any nonsmooth position of either of these forms, for any $u_i$.
+There are at most $M(E+A+2)$ such primes, allowing one position
+$u_i$ itself per multiplier. Also exclude primes with a smooth
+first position. They must lie in $[T-a,T]$. These discards total
+at most $F$. For every remaining prime we now have $w_1=q(p)$
+a prime in $(B,p+a]$, with $q(p)$ distinct as $p$ varies.
+
+\sub{Cuts.}
+For each real $b$ with $B\le b\le\min(k/M,U)$, at most
+$F+A+1$ remaining primes in this group satisfy $q(p)\le b<p$.
+Indeed all primes in $(B,b]$, with at most $F$ exceptions, already
+occupy distinct prime positions in $(B,b+a]$. This leaves at most
+$F+A+1$ places up to $b$. Integrating the crossing count bounds
+$\sum(p-q(p))_+$ for this group by $(F+A+1)k$.
+
+Suppose a later position $w_j=W$ has its entry in $S$. We have
+$q(p)=W-(j-1)p$. If $q(p)<p$ then $q(p)\le W/j<p$, so the fixed
+cut $W/j$ applies. Otherwise $W/j-a\le p\le W/j$ and there are at
+most $A+1$ possibilities. Summing over the $t$ choices of $W$ and
+at most $A$ choices of $j$ proves that \eqref{eq:rec} covers all
+further discards and the displacement.
+
+For each surviving prime, $u_i\le i$ for all $i$. Among the first
+$i$ consecutive signed quotients $(Y+w_j)/p$ there is a multiple of
+$i$. For $j<i$ this is impossible since $u_j\le j<i$. Hence
+$i\mid u_i$ and $u_i=i$. This proves \eqref{eq:slot}, including
+$q_i=w_i/i\le p+a$, and closes the induction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:location}]
+Choose $A=O_c(1)$ large enough by Theorem~\ref{thm:alignment}
+and Lemma~\ref{lem:interior}. Consider the primes retained in
+Lemma~\ref{lem:layers}. If $p\nmid Y$ then
+$2h=q_1-p\ne0$ and
+\[
+                  p,\qquad p+h=q_2,\qquad p+2h=q_1
+\]
+are primes above $\sqrt k$ since $M\ge2$.
+Put $D_0=\lceil(\log k)^{3/2}\rceil$. For large $k$, $D_0>A$,
+so the number with $|h|>D_0$ is at most $Ek/D_0$ by the
+displacement bound. For the other $h\ne0$ we sum
+Lemma~\ref{lem:sieve}(2). Both bounds are $o(k/\log k)$.
+Thus $\log |Y|\ge U-o(k)$ by the prime number theorem.
+
+Apply Lemma~\ref{lem:shared} at $W=T$. Since $|Y|=n+O(k)$, this gives
+\[
+          \min(T,k/2)-o(k)\le\log n\le\min(T,k-T)+o(k).
+\]
+It follows that $T\le k/2+o(k)$ and $\log n=T+o(k)$.
+Now $m=k-T+o(k)$ and $x=|Y+T|$ has only $o(k/\log k)$ prime
+divisors at most $m$. Its prime divisors above $m$ account for
+$T+o(k)$ in logarithmic weight, which is the entire weight of this
+interval up to $o(k)$. Each missing prime has log comparable with
+$\log k$, and the change of endpoint from $m$ to $k-T$ affects
+$o(k/\log k)$ primes by the prime number theorem.
+\end{proof}
+
+\begin{corollary}\label{cor:support}
+For an exceptional pair, as $k\to\infty$ some $x\in S$ has prime
+support differing from $\{p:m<p\le k\}$ by $o(k/\log k)$ primes
+for some $0\le m\le k$.
+\end{corollary}
+\begin{proof}
+If $\log n=o(k)$, take $m=k$ and $x=D$. At most $\sqrt k$ primes
+up to $\sqrt k$ and $2\log n/\log k$ larger ones divide $D$.
+If the conclusion failed on a sequence, this argument would force
+$\log n\gg k$ there and Theorem~\ref{thm:location} would apply.
+Konyagin's bound ensures $n>k^2$ eventually.
+\end{proof}
+
+\section{An effective enumeration}\label{sec:algorithm}
+\begin{theorem}\label{thm:algorithm}
+There is a deterministic algorithm which, given $k\ge1$, lists
+all exceptional $n\ge 2k$ using
+\[
+                        \exp(o(k/\log k))
+\]
+bit operations.
+\end{theorem}
+
+The qualitative conclusion of Corollary~\ref{cor:support} alone
+would require a starting point for each prescribed error. Instead
+we compute a sufficient radius for changing a prime interval.
+The algorithm may return the trivial radius at any individual $k$.
+All the prime number estimates are used to analyze its cost.
+
+\begin{proof}
+The case $k=1$ is empty. Test $2k\le n\le k^2$ directly in
+polynomial time. Below, $n>k^2$. Enumerate each final interval
+of the primes through $k$, including the empty one. Toggle any set
+of at most $R(k)$ primes through $k$, and for each prime left in
+the support try every positive exponent whose power is at most $k$.
+This produces candidates for $x$ by Lemma~\ref{lem:block}.
+For each product $x$ try the $k$ values $x,\ldots,x+k-1$ of $n$.
+
+Test each candidate as in \cite[Proposition~7.1]{Riasat}. Divide the
+terms in $C$ by all their prime factors through $k$. Accept exactly
+when the removed parts multiply to $k!$ and each remaining part is
+one or a prime greater than $n/k$. This follows from
+Lemma~\ref{lem:block} and cancellation. The test costs polynomial
+time in $k$, using trial division through $k$ and deterministic
+polynomial-time primality testing \cite{AKS}. The candidates $x,n$ have $O(k)$ bits by the prime number theorem,
+and the product of removed parts has at most $O(k^2)$ bits. Repeated outputs can
+be removed by sorting.
+
+It suffices to compute in polynomial time a valid
+$R(k)=o(k/\log k)$. Indeed only primes through $\sqrt k$ may have
+higher exponents, costing $\exp(O(\sqrt k\log k))$ choices.
+The binomial sum through $R(k)=o(\pi(k))$ is $\exp(o(\pi(k)))$.
+Use $R(k)=\pi(k)$ for $k<300$ and as a fallback whenever a test
+specified below fails.
+
+\sub{Splitting by height.}
+Put $b=\lceil\log_2 k\rceil$. For every integer $2\le j\le b$
+compute a radius by the following procedure and take their minimum.
+In each trial set $h=\lfloor k/j\rfloor$.
+If some $x\in S$ is at most $2^h$, the empty interval and radius
+\[
+           R_0=\lceil\sqrt k\rceil+
+                    \left\lceil2h/\lfloor\log_2 k\rfloor\right\rceil
+\]
+suffice. In the other branch every $x\in S$ exceeds $2^h$.
+Let $t_0$ be the largest integer $v$ in $[1,k]$ satisfying
+\[
+  2^{hv}\le
+  \prod_{\substack{\ell^m\le k\\\ell\ {\rm prime},\ m\ge1}}
+             \ell^{\min(v,\lfloor k/\ell^m\rfloor)} ,
+\]
+
+and form the symmetric index set
+\[
+  I=\left\{1\le i\le k:k\binom{k-1}{i-1}\ge2^h\right\},
+  \qquad
+  \delta=\min_{i\in I}\frac{\min(i-1,k-i)}{2k}.
+\]
+If $t_0$ does not exist or $I$ is empty, the second branch is empty
+and $R_0$ suffices. Otherwise require $\delta>0$. By
+Lemmas~\ref{lem:block} and \ref{lem:interior} we have $t\le t_0$
+and all smooth entries have indices in $I$ in either orientation.
+For each fixed $j$, the proof of Lemma~\ref{lem:interior} gives
+$t_0=O_j(1)$ and $\delta\gg_j1$ whenever the data are nonempty,
+whether or not any exception exists.
+
+\sub{Finite initial projection.}
+Set $y=\lfloor k^{1/(20(t_0+1))}\rfloor$, $d_0=(2y)^{t_0}$,
+$d_1=4(t_0+1)b$, and $Q_i=\lfloor k/(3d_i)\rfloor$ for $i=0,1$.
+For each $i\in I$ require some prime $y<p\le2y$ with
+\[
+         \lfloor k/p\rfloor-\lfloor (i-1)/p\rfloor
+                              -\lfloor(k-i)/p\rfloor=0.
+\]
+Also require
+\begin{gather*}
+ 3\max(d_0,d_1)<\delta k/40,\qquad d_1\le Q_0,\qquad
+ \prod_{p\le d_1}p>(2k)^{t_0},\\
+ \min(Q_0,Q_1)\ge300,\quad
+ \mL(\min(Q_0,Q_1))>4k .
+\end{gather*}
+
+The proof of Lemma~\ref{lem:start} now works with integer tests
+only. A product of at most $t_0$ missing primes gives a divisor
+at most $d_0$ that misses every smooth entry. The second probe is
+a prime at most $d_1$. Thus
+$\mL(Q_1)\mid Y$, $a\le3d_1$ and every smooth position $W$
+satisfies $\delta k\le W\le(1-\delta)k$.
+All the tests hold eventually at fixed $j$, by the prime number
+theorem and the proof of Lemma~\ref{lem:marginal} for a finite
+set of possible exponents. The floors in $y$ change the relevant
+interval counts by $O(1)$.
+
+\sub{Finite proportional extension.}
+Find the least integer $2\le H\le k$ with
+\[
+  H> 4/\delta,\qquad
+  7\delta H/360>\pi(10H)+t_0+3 .
+\]
+Require existence and let $F=\mL(10H)$. Start at $Q=Q_1$.
+To increase $Q$ by one, set $P=Q+1$ and $M=k/P$.
+While $P\le k/2$, seek distinct primes $z_u>10H$ for $1\le u\le3t_0+1$
+such that, writing $d_u=H F^u z_u$,
+\begin{gather*}
+ M/8\le d_u\le M/7,\qquad
+ 10d_u<P,\qquad \lfloor k/d_u\rfloor\ge300,\qquad
+ (\min_u z_u)^3>M^2 .
+\end{gather*}
+The intervals for the $z_u$ are disjoint, so it suffices to take
+the largest prime available in each. On the first failure stop
+increasing $Q$, retaining its current value.
+
+At each successful step $\mL(P)\mid Y$. This is automatic unless
+$P$ is a prime power missing from $Y$. In that case the proof of
+Theorem~\ref{thm:alignment} from \eqref{eq:threshold} through
+\eqref{eq:shortband} applies verbatim with the following checks.
+We have $d_u<P$, $2\lfloor k/d_u\rfloor\le k$ and
+$\mL(P-1)>4k$. The truncated product for a smooth entry is an
+integer at most $T_x/d_u\le k/d_u$, which suffices for
+\eqref{eq:truncate}. For a base $\ell\le10H$ or $\ell=z_u$ we have
+$\ell\le M$, so $(P/\ell)(\min z_u)^3>k$. Otherwise
+$U_\ell\le9P$ since $\lfloor k/d_u\rfloor\le8P$ and $\ell>10H$.
+The shift satisfies $a<\delta k/40$ and $\ell V>k$ in the strip.
+These are the only size conditions required in that argument.
+
+For fixed $j$, $H$ and $F$ are bounded and
+$M\le k/(Q_1+1)<3d_1=O_j(\log k)$. Whenever $M$ exceeds a sufficiently
+large constant depending on $j$, the fixed-ratio prime intervals
+contain suitable choices with $\min z_u\gg_j M$ and all tests hold.
+Consequently the last $Q$ is $\gg_j k$.
+
+Take the first two primes greater than $2k/Q$ and call their product
+$A_0$. Require $A_0\le k$. Then $a<A_0$, since if $a\ge A_0$ some
+multiple of $A_0$ lies in $(k,k+a]$ and all its prime powers are
+below $Q$, contradicting the interior condition as in
+Theorem~\ref{thm:alignment}.
+
+Put $A=\max(3,A_0,\lceil k/Q\rceil,\lceil1/\delta\rceil)$.
+Require $A^2\le k/A$, $(k/A)^2>k+A$ and $k^{1/5}\le Q$.
+All these tests pass eventually at fixed $j$, with $A=O_j(1)$.
+
+\sub{Counting mismatches by finite tests.}
+Compute $E$ by \eqref{eq:rec} with $t_0$ in place of $t$.
+Put $D_0=\max(A,\lceil b^{3/2}\rceil)$.
+Let $C_3$ count primes $p\le k$ for which $p,p+h',p+2h'$ are
+primes above $\sqrt k$ for some integer $0<|h'|\le D_0$.
+Set
+\[
+             E_1=E+C_3+\lceil Ek/D_0\rceil .
+\]
+This bounds the number of primes through $U$ missing from $Y$
+by the proof of Theorem~\ref{thm:location}, without using the
+asymptotic estimate there.
+
+For $1\le W\le 2k$ and $\sigma=\pm1$ count the primes
+$\max(\sqrt k,k/b)<q\le k$ such that
+\[
+       W+\sigma q\not\equiv0\pmod p
+       \quad\text{for every prime } b^2<p\le k^{1/5},\quad p\nmid W.
+\]
+Let $C_2$ be the maximum of these counts and put
+\[
+         E_2=\pi(\max(\sqrt k,k/b))+t_0+C_2 .
+\]
+By Lemma~\ref{lem:shared} this bounds the number of prime divisors
+of the first smooth entry through $m=\max(i-1,k-i)$, where
+$i=T-a$. For fixed $j$, $E_1,E_2=o(k/\log k)$ by
+Lemma~\ref{lem:sieve}. If either exceeds $k$, use the fallback.
+
+For each $i\in I$, with $m_i=\max(i-1,k-i)$, set
+\[
+  G_i=\prod_{p\le \min(i,\lfloor k/2\rfloor)}p,\qquad
+  P_i=\prod_{m_i<p\le k}p,\qquad
+  Z_2=\prod_{\substack{p^d\le k\\ d\ge 2}}p .
+\]
+Let $l_i$ be the largest integer in $[0,k]$ satisfying
+\[
+      (\lfloor k/2\rfloor+1)^{l_i}G_i\le
+                        2 k^{E_1+E_2} Z_2 P_i ,
+\]
+using zero if the set is empty. For the actual first index $i$,
+\[
+   \frac{G_i}{2k^{E_1}}\le \frac{|Y|}{2}\le x
+        \le \frac{k^{E_2}Z_2 P_i}{\prod_{m_i<p\le k,\ p\nmid x}p}.
+\]
+Indeed $\min(i,\lfloor k/2\rfloor)\le U$, $T\le 2k$ and
+$|Y|\ge n-k-a>n-2k>4k$. Each missing prime exceeds $\lfloor k/2\rfloor$
+since $m_i\ge\lfloor k/2\rfloor$. Hence at most $l_i$ primes are
+missing. Return the trial radius
+\[
+       \min\big(\pi(k),\ \max(R_0,\ E_2+\max_{i\in I}l_i)\big).
+\]
+Since $k-m_i\le\min(i,\lfloor k/2\rfloor)+1$, the prime number
+theorem gives $\log(P_i/G_i)\le o(k)$ uniformly. Also
+$\log Z_2=O(\sqrt k\log k)$. It follows that
+$\max_i l_i=o(k/\log k)$ for fixed $j$.
+
+\sub{Cost and completeness.}
+All the precomputations take polynomial time in $k$. Use a sieve
+of primes, integer roots and exact comparisons. The primes for
+$A_0$ can be sought through $k$, using the fallback if the search
+fails. Powers of $F$ can be stopped as soon as the corresponding
+interval is empty. The recurrence for $E$ can likewise be stopped
+at $k$ using the fallback if it exceeds $k$. The remaining products
+and powers have polynomial bit length. In particular the asymptotic
+bounds used to analyze $t_0$, the available primes and the sieve
+counts do not enter any acceptance test.
+
+Every trial radius is sufficient, including the fallback since
+$D\in S$. At each fixed $j$, the upper limit of the trial radius
+divided by $k/\log k$ is at most $2(\log 2)/j$ by the bound on $R_0$.
+Taking the minimum over $2\le j\le b$ and then letting $j$ grow
+proves $R(k)=o(k/\log k)$ for this single algorithm.
+\end{proof}
+
+\section{Verification and attribution}
+\label{sec:verification}
+
+The \href{\repo}{project repository} contains this article, its
+source, executable arithmetic checks and two Lean 4 audits. The
+\href{\repo/tree/main/formal}{first audit} checks 14 declarations,
+including the exact projected length, orientation comparison,
+the finite counting obstruction used in the proportional extension
+and auxiliary pair bounds.
+The \href{\repo/tree/main/formal/layer}{second audit} checks five
+declarations for the unused positions, crossings, the cut at $W/j$,
+total displacement and the forced sequence of labels.
+These are conditional finite implications. The reduction from
+binomial coefficients, the cited classification, the extraction
+of witnesses, the induction on prime ranges, the analytic estimates
+and the algorithmic complexity are written proofs. For each of the
+19 checked declarations the scripts reject a change in its stated
+type and audit its axiom dependencies. They also request fresh
+kernel replay. The allowed axioms are \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}.
+
+The \href{\repo/tree/main/checks}{separate integer tests} compare
+the binomial and cancellation criteria for $1\le k\le48$ and
+$2k\le n\le2048$, finding the fourteen previously known exceptions.
+They include 6,867 projection tests, 432 admissible translations,
+5,280 indices in the short interval used in the proportional argument
+and five rejection controls. These are regression tests of elementary
+steps. They neither certify the asymptotic arguments nor benchmark
+the exhaustive algorithm.
+
+Javi Lopez used OpenAI Codex extensively in the research, proof
+development, preparation of the manuscript, programming and
+verification. The related arguments in \cite{DotGap,DotFirst,DotLarge}
+are attributed to DotCSV. No claim is made here for the earlier
+height or deficiency estimates.
+
+\begin{thebibliography}{99}
+
+\bibitem{AKS} M. Agrawal, N. Kayal and N. Saxena.
+\href{https://doi.org/10.4007/annals.2004.160.781}{PRIMES is in P}.
+Ann. of Math. \textbf{160} (2004), 781--793.
+
+\bibitem{BHP} R. C. Baker, G. Harman and J. Pintz.
+\href{https://doi.org/10.1112/plms/83.3.532}{The difference between
+consecutive primes, II}. Proc. London Math. Soc. \textbf{83} (2001),
+532--562.
+
+\bibitem{DotGap} DotCSV.
+\href{https://erdosproblemaday.com/submission/fw9fpf}{A gap in the
+deficiencies and heights of binomial exceptions}. Erd\H os Problem
+a Day, fw9fpf, 18 December 2026.
+
+\bibitem{DotFirst} DotCSV.
+\href{https://erdosproblemaday.com/submission/jpysnv}{Locating the
+first smooth term in a binomial exception}. Erd\H os Problem a Day,
+jpysnv, 18 December 2026.
+
+\bibitem{DotLarge} DotCSV.
+\href{https://erdosproblemaday.com/submission/hed84e}{Large deficiencies
+in binomial exceptions via projections of affine functions}.
+Erd\H os Problem a Day, hed84e, 18 December 2026.
+
+\bibitem{ELS88} P. Erd\H os, C. B. Lacampagne and J. L. Selfridge.
+\href{https://doi.org/10.4064/aa-49-5-507-523}{Prime factors of
+binomial coefficients and related problems}. Acta Arith.
+\textbf{49} (1988), 507--523.
+
+\bibitem{ELS93} P. Erd\H os, C. B. Lacampagne and J. L. Selfridge.
+\href{https://doi.org/10.1090/S0025-5718-1993-1199990-6}{Estimates
+of the least prime factor of a binomial coefficient}. Math. Comp.
+\textbf{61} (1993), 215--224.
+
+\bibitem{Konyagin} S. V. Konyagin.
+\href{https://doi.org/10.1112/S0025579300007555}{Estimates of the least
+prime factor of a binomial coefficient}. Mathematika \textbf{46}
+(1999), 41--55.
+
+\bibitem{Li} R. Li.
+\href{https://arxiv.org/abs/2308.04458v8}{The number of primes in
+short intervals and numerical calculations for Harman's sieve}.
+arXiv:2308.04458v8 (2025).
+
+\bibitem{Riasat} S. Riasat.
+\href{https://arxiv.org/abs/2612.35241}{On the least prime factor
+of a binomial coefficient}. arXiv:2612.35241 (2026).
+
+\bibitem{Sander} J. W. Sander.
+\href{https://doi.org/10.1017/S0305004100075927}{On primes not
+dividing binomial coefficients}. Math. Proc. Cambridge Philos.
+Soc. \textbf{113} (1993), 225--232.
+
+\end{thebibliography}
+\end{document}
