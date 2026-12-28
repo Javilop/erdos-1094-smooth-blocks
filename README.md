@@ -24,6 +24,8 @@ The proof uses the classification of Erdős, Lacampagne and Selfridge. DotCSV's 
 
 Section 8 starts from DotCSV's six times and interpolated midpoint. The additional step is to fix a difference of slopes and reuse a projection bound at the remaining times. The recurrence for the affine exponent is $\alpha_0=2$, $\alpha_{r+1}=2-1/(7\alpha_r-5)$. Multiplying all coordinates by a common denominator allows integer checks of both double counts.
 
+The [guide to Theorems 2–4](REVIEW-bdrwh3.md) explains the orientation, sieve and finite search. The [supplement to Theorem 5](TIMES-bdrwh3.md) gives a direct graph proof in place of the entropy estimate and specifies the subpower loss. [Lean](formal/vertical/Times.lean) proves the common choice of times from the finite size hypothesis. The number-theoretic and asymptotic arguments are written proofs.
+
 ## Reproduction
 
 Use Python 3.11 or newer, Lean 4.36.0 with leanchecker, Poppler and either Tectonic or pdfLaTeX. The Lean files import only Init and the local modules.
@@ -43,7 +45,7 @@ On macOS use `shasum -a 256 -c SHA256SUMS` for the first command.
 
 - The integer tests check 96,000 pairs directly, 6,867 projections, 432 translations and 5,280 indices in the proportional extension. They include five negative controls.
 - The [reference implementation](search/enumerate.py) computes the radius and enumerates candidates from Section 7. Seven tests include full searches for $1 \le k \le 28$ and a check of the cancellation criterion against direct binomial coefficients. The small runs use the full radius. These known cases serve as regression tests. [Jarosz](https://isitsolved.com/journal/2611.00169) covers a larger finite range. The proof of the improved asymptotic bound is in the article.
-- The [first Lean audit](formal/Audit.lean) checks 14 finite statements. The [layer audit](formal/layer/LayerAudit.lean) checks five more. The [vertical-pair audit](formal/vertical/VerticalAudit.lean) checks six statements including the collision bound. The scripts reject 25 changes of type, print the axiom dependencies and replay the compiled modules with a fresh kernel. The auxiliary pair count in `Gap.lean` is separate from the proof of Theorem 4.
+- The [first Lean audit](formal/Audit.lean) checks 14 finite statements. The [layer audit](formal/layer/LayerAudit.lean) checks five more. The [vertical-pair audit](formal/vertical/VerticalAudit.lean) checks ten statements including the collision bound and the common list. The scripts test rejection of 29 changes of type, list the axioms used and replay the compiled modules with a fresh kernel. The auxiliary pair count in `Gap.lean` is separate from the proof of Theorem 4.
 - The mathematical proofs in the article cover the number-theoretic hypotheses, the induction, the sieve estimates, the entropy argument, the iteration and the asymptotic complexity. The Lean files prove selected finite steps under explicit hypotheses. A green build does not verify the whole article.
 
 ## Attribution and licenses

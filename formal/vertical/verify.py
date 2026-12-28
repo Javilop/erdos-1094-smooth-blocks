@@ -13,6 +13,7 @@ env = dict(os.environ, LEAN_NUM_THREADS="1")
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 expected = tuple("Vertical." + s for s in (
     "pair_bound", "recover", "inject", "collision", "charge", "budget",
+    "findSix", "patternLength", "selectTimes", "commonTimes",
 ))
 
 
@@ -29,7 +30,7 @@ def lean(tmp, name, build=False):
 
 
 def audit(tmp):
-    for name in ("Vertical", "VerticalAudit"):
+    for name in ("Vertical", "Times", "VerticalAudit"):
         shutil.copyfile(ROOT / (name + ".lean"), tmp / (name + ".lean"))
         result = lean(tmp, name, True)
         print(result.stdout, end="")
@@ -52,6 +53,10 @@ def audit(tmp):
         ("H.length * (A.length * B.length)", "A.length * B.length"),
         ("S.length * S.length", "S.length"),
         ("T.length * (N*N)", "N*N"),
+        ("a + 2*τ = b + 2*w", "a + 2*τ = b + 3*w"),
+        ("xs.length = 6*r + 2", "xs.length = 6*r + 1"),
+        ("xs.Nodup ∧ xs ⊆ T", "xs.Nodup ∧ T ⊆ xs"),
+        ("V.length ≤ (H+1)^(6*r+2) * P.length", "V.length ≤ P.length"),
     ]
     header, *blocks = source.split("\nexample ")
     if len(blocks) != len(changes):
